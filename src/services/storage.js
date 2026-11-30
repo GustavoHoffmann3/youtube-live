@@ -5,6 +5,7 @@ export const chaves = {
   categoria: "youtubeLive_category",
   curtidas: "youtubeLive_likes",
   inscricoes: "youtubeLive_subscriptions",
+  membros: "youtubeLive_memberships",
   historico: "youtubeLive_history",
   lembretes: "youtubeLive_reminders",
   clipes: "youtubeLive_clips",
