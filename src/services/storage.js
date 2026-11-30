@@ -7,6 +7,7 @@ export const chaves = {
   inscricoes: "youtubeLive_subscriptions",
   historico: "youtubeLive_history",
   lembretes: "youtubeLive_reminders",
+  clipes: "youtubeLive_clips",
   recompensas: "youtubeLive_rewards"
 };
 
