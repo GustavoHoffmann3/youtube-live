@@ -1,4 +1,4 @@
-import { Gift } from "lucide-react";
+import { Gift, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { abreviar, iniciais } from "../data/lives";
 
@@ -17,7 +17,11 @@ export default function LiveCard({ live }) {
         </div>
         <div className="card-details">
           <span className="avatar" aria-hidden="true">{iniciais(live.canal)}</span>
-          <div><h3 id={`live-${live.id}`}>{live.titulo}</h3><p>{live.canal}</p><p>{live.jogo ?? live.categoria}</p></div>
+          <div><h3 id={`live-${live.id}`}>{live.titulo}</h3><p>{live.canal}</p><p>{live.jogo ?? live.categoria}</p>
+          {live.exclusiva && <span className="members-badge">
+            <Star size={13} aria-hidden="true" />
+            Exclusivo para membros
+          </span>}</div>
         </div>
       </Link>
     </article>

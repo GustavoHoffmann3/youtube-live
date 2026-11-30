@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, CircleDollarSign, Share2, ThumbsUp } from "lucide-react";
+import { ChevronRight, CircleDollarSign, LockKeyhole, Star, Share2, ThumbsUp } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { abreviar, iniciais, lives } from "../data/lives";
 import { buscarLista, chaves, salvarDados } from "../services/storage";
@@ -9,7 +9,7 @@ import LiveChat from "../components/LiveChat";
 import VideoPlayer from "../components/VideoPlayer";
 import "../styles/Live.css";
 
-function Detalhes({ live, usuario }) {
+function Detalhes({ live, usuario, membro, alternarMembro, acesso }) {
   const [curtido, setCurtido] = useState(() => buscarLista(chaves.curtidas).includes(live.id));
   const [inscrito, setInscrito] = useState(() => buscarLista(chaves.inscricoes).includes(live.canal));
   const [pix, setPix] = useState(false);
@@ -44,6 +44,9 @@ function Detalhes({ live, usuario }) {
     <div className="live-meta"><SeloAoVivo /><span>{[live.categoria, live.jogo].filter(Boolean).join(" • ")}</span></div>
     <h1>{live.titulo}{live.id === 1 && " — Valorant ao vivo"}</h1>
     <p className="watching">{live.espectadores.toLocaleString("pt-BR")} espectadores assistindo agora{live.duracao && ` • ${live.duracao}`}</p>
+    {live.exclusiva && <span className="members-badge">
+      <Star size={14} aria-hidden="true" /> Exclusivo para membros
+    </span>}
     <div className="live-action-row">
       <div className="channel-info">
         <span className="avatar" aria-hidden="true">{iniciais(live.canal)}</span>
@@ -52,11 +55,16 @@ function Detalhes({ live, usuario }) {
           onClick={() => alternar(chaves.inscricoes, live.canal, inscrito, setInscrito)}>{inscrito ? "Inscrito" : "Inscrever-se"}</button>
       </div>
       <div className="live-actions">
+        <button type="button" className="pill membership-button"
+          aria-pressed={membro} onClick={alternarMembro}>
+          <Star size={17} aria-hidden="true" />
+          {membro ? "Membro" : "Seja membro"}
+        </button>
         <button className="pill" aria-pressed={curtido} aria-label="Curtir transmissão"
           onClick={() => alternar(chaves.curtidas, live.id, curtido, setCurtido)}>
           <ThumbsUp size={17} fill={curtido ? "currentColor" : "none"} /> {abreviar((live.curtidas ?? 0) + Number(curtido))}
         </button>
-        <CriarClipe live={live} usuario={usuario} />
+        {acesso && <CriarClipe live={live} usuario={usuario} />}
         <button className="pill" onClick={compartilhar}><Share2 size={17} /> Compartilhar</button>
         <button className="pill pix-button" aria-expanded={pix} onClick={() => setPix(!pix)}>
           <CircleDollarSign size={19} /> Apoiar via Pix
@@ -85,20 +93,49 @@ function Detalhes({ live, usuario }) {
 export default function Live({ usuario }) {
   const { id } = useParams();
   const live = lives.find((item) => String(item.id) === id);
+  const chaveMembros = `${chaves.membros}:${usuario.id}`;
+  const [membros, setMembros] = useState(() => buscarLista(chaveMembros));
+  const membro = membros.includes(live?.canal);
+  const acesso = !live?.exclusiva || membro;
+
+  function alternarMembro() {
+    const novos = membro
+      ? membros.filter(canal => canal !== live.canal)
+      : [...membros, live.canal];
+
+    salvarDados(chaveMembros, novos);
+    setMembros(novos);
+  }
 
   useEffect(() => {
-    if (!live) return;
+    if (!live || !acesso) return;
     const historico = buscarLista(chaves.historico);
     salvarDados(chaves.historico, [live.id, ...historico.filter((item) => item !== live.id)]);
-  }, [live]);
+  }, [live, acesso]);
 
   if (!live) return <main id="conteudo" tabIndex={-1} className="empty-state missing-live">
     <h1>Transmissão não encontrada</h1><Link className="pill" to="/">Voltar ao início</Link>
   </main>;
 
   return <main className="live-layout" id="conteudo" tabIndex={-1}>
-    <VideoPlayer live={live} />
-    <LiveChat live={live} usuario={usuario} />
-    <Detalhes live={live} usuario={usuario} />
+    {acesso ? <VideoPlayer live={live} /> :
+      <section className="members-lock">
+        <LockKeyhole size={42} aria-hidden="true" />
+        <h2>Transmissão exclusiva para membros</h2>
+        <p>Torne-se membro de {live.canal} para assistir.</p>
+        <button type="button" className="pill membership-button"
+          onClick={alternarMembro}>
+          <Star size={18} aria-hidden="true" /> Seja membro
+        </button>
+        <small>Adesão demonstrativa, sem cobrança.</small>
+      </section>}
+    {acesso ? <LiveChat live={live} usuario={usuario} /> :
+      <section className="members-chat-lock">
+        <LockKeyhole size={24} aria-hidden="true" />
+        <h2>Chat exclusivo</h2>
+        <p>Disponível apenas para membros do canal.</p>
+      </section>}
+    <Detalhes key={live.id} live={live} usuario={usuario}
+      membro={membro} alternarMembro={alternarMembro} acesso={acesso} />
   </main>;
 }

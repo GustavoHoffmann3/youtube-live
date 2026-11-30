@@ -512,3 +512,61 @@ main[tabindex]:focus {
     display: none;
   }
 }
+
+/* Membros do canal */
+.members-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #166534;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.pill.membership-button {
+  background: #166534;
+  color: #fff;
+  border-color: transparent;
+}
+
+.pill.membership-button:hover,
+.membership-button[aria-pressed="true"] {
+  background: #14532d;
+}
+
+.members-lock,
+.members-chat-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.members-lock {
+  min-height: 280px;
+  aspect-ratio: 16 / 9;
+  background: #171717;
+  color: #fff;
+}
+
+.members-lock h2 {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.members-lock small {
+  color: #ccc;
+}
+
+.members-chat-lock {
+  min-height: 220px;
+  border: 1px solid var(--border);
+}

@@ -34,7 +34,7 @@ export const lives = [
     foto: "sessions",
   },
   {
-    id: 1,
+    id: 1, "exclusiva": true,
     titulo: "Rumo ao Mestre! Ranked com inscritos",
     canal: "Erick Gameplays",
     categoria: "Games",
@@ -51,7 +51,7 @@ export const lives = [
     tags: ["ErickGameplays", "Valorant", "RankedAoVivo"],
   },
   {
-    id: 3,
+    id: 3, "exclusiva": true,
     titulo: "Papo de futuro: IA para todo mundo",
     canal: "Manual Tech",
     categoria: "Tecnologia",
@@ -100,7 +100,7 @@ export const lives = [
     espectadores: 2100,
     foto: "podcast",
   },
-  {"id": 10, "titulo": "Explorando Shibuya à noite", "canal": "Tokyo Walks", "categoria": "IRL", "espectadores": 12400, "foto": "shibuya", "descricao": "Explore Tóquio ao vivo e acompanhe o passeio pelo chat.", "tags": ["IRL", "Viagem", "Tóquio"]},
+  {"id": 10, "exclusiva": true, "titulo": "Explorando Shibuya à noite", "canal": "Tokyo Walks", "categoria": "IRL", "espectadores": 12400, "foto": "shibuya", "descricao": "Explore Tóquio ao vivo e acompanhe o passeio pelo chat.", "tags": ["IRL", "Viagem", "Tóquio"]},
   {"id": 11, "titulo": "Passeando pelas ruas de Akihabara", "canal": "Japão sem Filtro", "categoria": "IRL", "espectadores": 8300, "foto": "akihabara", "descricao": "Explore Tóquio ao vivo e acompanhe o passeio pelo chat.", "tags": ["IRL", "Viagem", "Tóquio"]},
   {"id": 12, "titulo": "Conhecendo as ruas de Seul", "canal": "Seoul Explorer", "categoria": "IRL", "espectadores": 5600, "foto": "seoul", "descricao": "Explore Seul ao vivo e acompanhe o passeio pelo chat.", "tags": ["IRL", "Viagem", "Seul"]},
   {"id": 13, "titulo": "Caminhando pela Times Square", "canal": "NYC Live", "categoria": "IRL", "espectadores": 21800, "foto": "times-square", "descricao": "Explore Nova York ao vivo e acompanhe o passeio pelo chat.", "tags": ["IRL", "Viagem", "Nova York"]},
