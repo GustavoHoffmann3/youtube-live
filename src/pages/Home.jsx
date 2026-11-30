@@ -5,6 +5,7 @@ import LiveCard from "../components/LiveCard";
 import Sidebar from "../components/Sidebar";
 import { abreviar, categorias, destaque, iniciais, lives } from "../data/lives";
 import { buscarDados, buscarLista, chaves, salvarDados } from "../services/storage";
+import Clipes from "./Clipes";
 import Agenda from "./Agenda";
 import MapaIrl from "./MapaIrl";
 import Multiview from "./Multiview";
@@ -46,7 +47,7 @@ function Destaque() {
   </section>;
 }
 
-export default function Home({ menuAberto, fecharMenu }) {
+export default function Home({ menuAberto, fecharMenu, usuario }) {
   const { search } = useLocation();
   const parametros = new URLSearchParams(search);
   const consulta = parametros.get("q")?.trim() ?? "";
@@ -57,7 +58,8 @@ export default function Home({ menuAberto, fecharMenu }) {
   });
   const inicio = !consulta && !secao;
   const usaFiltros = inicio || secao === "explorar";
-  const funcionalidade = consulta ? null : funcionalidades.get(secao);
+  const funcionalidade = consulta ? null : secao === "clipes"
+    ? <Clipes key={secao} usuario={usuario} /> : funcionalidades.get(secao);
 
   useEffect(() => {
     if (!menuAberto) return;
@@ -75,6 +77,7 @@ export default function Home({ menuAberto, fecharMenu }) {
     salvarDados(chaves.categoria, novaCategoria);
   }
 
+  if (secao === "meus-clipes") return <Navigate to="/?secao=clipes&aba=meus" replace />;
   if (secao === "canais") return <Navigate to="/" replace />;
 
   let transmissões = lives;

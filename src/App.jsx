@@ -33,7 +33,7 @@ function Plataforma({ usuario, sair, tema, alternarTema }) {
         alternarMenu={() => setMenuAberto((aberto) => !aberto)}
         tema={tema} alternarTema={alternarTema} />
       <Routes>
-        <Route path="/" element={<Home menuAberto={menuAberto} fecharMenu={() => setMenuAberto(false)} />} />
+        <Route path="/" element={<Home usuario={usuario} menuAberto={menuAberto} fecharMenu={() => setMenuAberto(false)} />} />
         <Route path="/live/:id" element={<Live key={pathname} usuario={usuario} />} />
         <Route path="*" element={<main id="conteudo" tabIndex={-1} className="empty-state">
           <h1>Página não encontrada</h1><Link to="/">Voltar ao início</Link>

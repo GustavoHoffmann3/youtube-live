@@ -4,11 +4,12 @@ import { Link, useParams } from "react-router-dom";
 import { abreviar, iniciais, lives } from "../data/lives";
 import { buscarLista, chaves, salvarDados } from "../services/storage";
 import LiveCard, { SeloAoVivo } from "../components/LiveCard";
+import CriarClipe from "../components/CriarClipe";
 import LiveChat from "../components/LiveChat";
 import VideoPlayer from "../components/VideoPlayer";
 import "../styles/Live.css";
 
-function Detalhes({ live }) {
+function Detalhes({ live, usuario }) {
   const [curtido, setCurtido] = useState(() => buscarLista(chaves.curtidas).includes(live.id));
   const [inscrito, setInscrito] = useState(() => buscarLista(chaves.inscricoes).includes(live.canal));
   const [pix, setPix] = useState(false);
@@ -55,6 +56,7 @@ function Detalhes({ live }) {
           onClick={() => alternar(chaves.curtidas, live.id, curtido, setCurtido)}>
           <ThumbsUp size={17} fill={curtido ? "currentColor" : "none"} /> {abreviar((live.curtidas ?? 0) + Number(curtido))}
         </button>
+        <CriarClipe live={live} usuario={usuario} />
         <button className="pill" onClick={compartilhar}><Share2 size={17} /> Compartilhar</button>
         <button className="pill pix-button" aria-expanded={pix} onClick={() => setPix(!pix)}>
           <CircleDollarSign size={19} /> Apoiar via Pix
@@ -97,6 +99,6 @@ export default function Live({ usuario }) {
   return <main className="live-layout" id="conteudo" tabIndex={-1}>
     <VideoPlayer live={live} />
     <LiveChat live={live} usuario={usuario} />
-    <Detalhes live={live} />
+    <Detalhes live={live} usuario={usuario} />
   </main>;
 }
