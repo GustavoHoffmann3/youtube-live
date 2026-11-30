@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, Cast, LogOut, Menu, Mic, Play, Search, Sun } from "lucide-react";
+import { Bell, Cast, LogOut, Menu, Mic, Play, Radio, Search, Sun } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { iniciais } from "../data/lives";
 
@@ -64,6 +64,12 @@ export default function Header({ usuario, sair, menuAberto, alternarMenu, tema, 
           onClick={(event) => abrirPainel(event, "voz")}><Mic size={21} /></button>
         <button className="icon-button cast-button" aria-label="Transmitir para outro dispositivo" aria-expanded={painel === "cast"}
           onClick={(event) => abrirPainel(event, "cast")}><Cast size={21} /></button>
+        <button type="button" className="pill go-live-button"
+          aria-label="Go Live — Iniciar transmissão"
+          aria-disabled="true">
+          <Radio size={18} aria-hidden="true" />
+          <span>Go Live</span>
+        </button>
         <button className="icon-button" aria-label="Notificações" aria-expanded={painel === "notificacoes"}
           onClick={(event) => abrirPainel(event, "notificacoes")}><Bell size={21} /></button>
         <button className="icon-button" aria-label="Perfil" aria-expanded={painel === "perfil"}
