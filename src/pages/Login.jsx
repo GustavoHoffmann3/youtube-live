@@ -12,7 +12,13 @@ export default function Login({ entrar }) {
   }
 
   return (
-    <FormularioAuth enviar={fazerLogin}
-      sucesso={state?.cadastroConcluido ? "Cadastro realizado com sucesso. Entre com sua nova conta." : undefined} />
+    <FormularioAuth
+      enviar={fazerLogin}
+      sucesso={
+        state?.cadastroConcluido
+          ? "Cadastro realizado com sucesso. Entre com sua nova conta."
+          : undefined
+      }
+    />
   );
 }

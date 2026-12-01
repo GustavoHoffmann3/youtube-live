@@ -32,15 +32,22 @@ const locais = [
   [8, "Sydney", "Austrália", -33.87, 151.21],
   [9, "Cidade do Cabo", "África do Sul", -33.92, 18.42],
 ].flatMap(([id, cidade, pais, lat, lng]) => {
-  const live = lives.find(item => item.id === id);
+  const live = lives.find((item) => item.id === id);
   return live?.categoria === "IRL" ? [{ ...live, cidade, pais, lat, lng }] : [];
 });
 const chave = "youtubeLive_irlFilters";
 function lerFiltros() {
-  try { return JSON.parse(localStorage.getItem(chave)) || {}; }
-  catch { return {}; }
+  try {
+    return JSON.parse(localStorage.getItem(chave)) || {};
+  } catch {
+    return {};
+  }
 }
-const normalizar = texto => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const normalizar = (texto) =>
+  texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 export default function MapaIrl() {
   const [filtros, setFiltros] = useState(lerFiltros);
@@ -51,37 +58,75 @@ export default function MapaIrl() {
   const grupo = useRef(null);
   const busca = filtros.busca || "";
   const pais = filtros.pais || "";
-  const visiveis = locais.filter(live => (!pais || live.pais === pais) &&
-    normalizar(`${live.cidade} ${live.pais} ${live.canal} ${live.titulo}`).includes(normalizar(busca)));
-  const atual = visiveis.find(live => live.id === selecionado);
+  const visiveis = locais.filter(
+    (live) =>
+      (!pais || live.pais === pais) &&
+      normalizar(
+        `${live.cidade} ${live.pais} ${live.canal} ${live.titulo}`,
+      ).includes(normalizar(busca)),
+  );
+  const atual = visiveis.find((live) => live.id === selecionado);
   function alterar(campo, valor) {
-    setFiltros(anterior => ({ ...anterior, [campo]: valor }));
+    setFiltros((anterior) => ({ ...anterior, [campo]: valor }));
     setSelecionado(null);
   }
   useEffect(() => {
-    try { localStorage.setItem(chave, JSON.stringify(filtros)); } catch { /* armazenamento indisponível */ }
+    try {
+      localStorage.setItem(chave, JSON.stringify(filtros));
+    } catch {
+      /* armazenamento indisponível */
+    }
   }, [filtros]);
   useEffect(() => {
-    const instancia = L.map(elemento.current, { minZoom: 2, maxZoom: 12, scrollWheelZoom: false }).setView([15, 0], 2);
+    const instancia = L.map(elemento.current, {
+      minZoom: 2,
+      maxZoom: 12,
+      scrollWheelZoom: false,
+    }).setView([15, 0], 2);
     mapa.current = instancia;
-    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 12,
-    }).addTo(instancia);
+    const tiles = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 12,
+      },
+    ).addTo(instancia);
     tiles.on("tileerror", () => setFalha(true));
     tiles.on("tileload", () => setFalha(false));
-    grupo.current = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 45 }).addTo(instancia);
+    grupo.current = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      maxClusterRadius: 45,
+    }).addTo(instancia);
     const observer = new ResizeObserver(() => instancia.invalidateSize());
     observer.observe(elemento.current);
-    return () => { observer.disconnect(); instancia.remove(); mapa.current = null; grupo.current = null; };
+    return () => {
+      observer.disconnect();
+      instancia.remove();
+      mapa.current = null;
+      grupo.current = null;
+    };
   }, []);
   useEffect(() => {
     const camada = grupo.current;
     if (!camada) return;
     camada.clearLayers();
-    for (const live of locais.filter(item => (!pais || item.pais === pais) && normalizar(`${item.cidade} ${item.pais} ${item.canal} ${item.titulo}`).includes(normalizar(busca)))) {
+    for (const live of locais.filter(
+      (item) =>
+        (!pais || item.pais === pais) &&
+        normalizar(
+          `${item.cidade} ${item.pais} ${item.canal} ${item.titulo}`,
+        ).includes(normalizar(busca)),
+    )) {
       const marcador = L.marker([live.lat, live.lng], {
-        title: `${live.cidade}: ${live.canal}`, alt: `Live em ${live.cidade}`,
-        icon: L.divIcon({ className: "irl-pin", html: "<span>●</span>", iconSize: [32, 32], iconAnchor: [16, 16] }),
+        title: `${live.cidade}: ${live.canal}`,
+        alt: `Live em ${live.cidade}`,
+        icon: L.divIcon({
+          className: "irl-pin",
+          html: "<span>●</span>",
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+        }),
       });
       marcador.on("click", () => setSelecionado(live.id));
       camada.addLayer(marcador);
@@ -91,22 +136,120 @@ export default function MapaIrl() {
     setSelecionado(live.id);
     mapa.current?.setView([live.lat, live.lng], 5);
   }
-  return <section className="feature-page" aria-labelledby="mapa-titulo">
-    <header className="feature-heading"><h1 id="mapa-titulo">Mapa IRL</h1><p>Explore transmissões pelo mundo. Localizações aproximadas e fictícias para demonstração.</p></header>
-    <div className="irl-filtros">
-      <label className="feature-select">Buscar<input value={busca} onChange={e => alterar("busca", e.target.value)} placeholder="Cidade, canal ou transmissão" /></label>
-      <label className="feature-select">País<select value={pais} onChange={e => alterar("pais", e.target.value)}><option value="">Todos</option>{[...new Set(locais.map(l => l.pais))].sort().map(p => <option key={p}>{p}</option>)}</select></label>
-      <button className="pill" type="button" onClick={() => { setFiltros({}); setSelecionado(null); mapa.current?.setView([15, 0], 2); }}>Limpar filtros</button>
-    </div>
-    <p role="status">{visiveis.length} transmissões encontradas</p>
-    <div className="feature-map-layout">
-      <div className="irl-mapa-area"><div ref={elemento} className="irl-mapa" aria-label="Mapa mundial de transmissões" /><button type="button" className="pill" onClick={() => mapa.current?.setView([15, 0], 2)}>Visão mundial</button>{falha && <p role="status">Mapa indisponível. Use a lista de transmissões.</p>}<p className="irl-nota">A localização real do usuário não é coletada. O mapa utiliza imagens externas do OpenStreetMap.</p></div>
-      <div className="irl-lista">
-        {atual && <article className="feature-card"><div className="live-card-image"><img src={atual.imagem} alt="" /></div><h2>{atual.titulo}</h2><p>{atual.canal} · {atual.cidade}, {atual.pais}</p><p>{abreviar(atual.espectadores)} assistindo</p><Link className="pill primary" to={`/live/${atual.id}`}>Assistir agora</Link><button type="button" className="pill" onClick={() => setSelecionado(null)}>Fechar prévia</button></article>}
-        <h2>Transmissões no mapa</h2>
-        {!visiveis.length && <p>Nenhuma transmissão corresponde aos filtros.</p>}
-        {visiveis.map(live => <button type="button" className="irl-item" key={live.id} aria-pressed={selecionado === live.id} onClick={() => focar(live)}><img src={live.imagem} alt="" loading="lazy" /><span><strong>{live.canal}</strong><span>{live.cidade}, {live.pais}</span><span>{live.categoria} · {abreviar(live.espectadores)} assistindo</span></span></button>)}
+  return (
+    <section className="feature-page" aria-labelledby="mapa-titulo">
+      <header className="feature-heading">
+        <h1 id="mapa-titulo">Mapa IRL</h1>
+        <p>
+          Explore transmissões pelo mundo. Localizações aproximadas e fictícias
+          para demonstração.
+        </p>
+      </header>
+      <div className="irl-filtros">
+        <label className="feature-select">
+          Buscar
+          <input
+            value={busca}
+            onChange={(e) => alterar("busca", e.target.value)}
+            placeholder="Cidade, canal ou transmissão"
+          />
+        </label>
+        <label className="feature-select">
+          País
+          <select
+            value={pais}
+            onChange={(e) => alterar("pais", e.target.value)}
+          >
+            <option value="">Todos</option>
+            {[...new Set(locais.map((l) => l.pais))].sort().map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          className="pill"
+          type="button"
+          onClick={() => {
+            setFiltros({});
+            setSelecionado(null);
+            mapa.current?.setView([15, 0], 2);
+          }}
+        >
+          Limpar filtros
+        </button>
       </div>
-    </div>
-  </section>;
+      <p role="status">{visiveis.length} transmissões encontradas</p>
+      <div className="feature-map-layout">
+        <div className="irl-mapa-area">
+          <div
+            ref={elemento}
+            className="irl-mapa"
+            aria-label="Mapa mundial de transmissões"
+          />
+          <button
+            type="button"
+            className="pill"
+            onClick={() => mapa.current?.setView([15, 0], 2)}
+          >
+            Visão mundial
+          </button>
+          {falha && (
+            <p role="status">Mapa indisponível. Use a lista de transmissões.</p>
+          )}
+          <p className="irl-nota">
+            A localização real do usuário não é coletada. O mapa utiliza imagens
+            externas do OpenStreetMap.
+          </p>
+        </div>
+        <div className="irl-lista">
+          {atual && (
+            <article className="feature-card">
+              <div className="live-card-image">
+                <img src={atual.imagem} alt="" />
+              </div>
+              <h2>{atual.titulo}</h2>
+              <p>
+                {atual.canal} · {atual.cidade}, {atual.pais}
+              </p>
+              <p>{abreviar(atual.espectadores)} assistindo</p>
+              <Link className="pill primary" to={`/live/${atual.id}`}>
+                Assistir agora
+              </Link>
+              <button
+                type="button"
+                className="pill"
+                onClick={() => setSelecionado(null)}
+              >
+                Fechar prévia
+              </button>
+            </article>
+          )}
+          <h2>Transmissões no mapa</h2>
+          {!visiveis.length && (
+            <p>Nenhuma transmissão corresponde aos filtros.</p>
+          )}
+          {visiveis.map((live) => (
+            <button
+              type="button"
+              className="irl-item"
+              key={live.id}
+              aria-pressed={selecionado === live.id}
+              onClick={() => focar(live)}
+            >
+              <img src={live.imagem} alt="" loading="lazy" />
+              <span>
+                <strong>{live.canal}</strong>
+                <span>
+                  {live.cidade}, {live.pais}
+                </span>
+                <span>
+                  {live.categoria} · {abreviar(live.espectadores)} assistindo
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
