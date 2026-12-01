@@ -16,7 +16,11 @@ function Campo({ id, label, erro, children }) {
         "aria-invalid": !!erro,
         "aria-describedby": erro ? `erro-${id}` : undefined,
       })}
-      {erro && <span className="field-error" id={`erro-${id}`} role="alert">{erro}</span>}
+      {erro && (
+        <span className="field-error" id={`erro-${id}`} role="alert">
+          {erro}
+        </span>
+      )}
     </div>
   );
 }
@@ -31,7 +35,8 @@ export default function FormularioAuth({ cadastro = false, enviar, sucesso }) {
 
   useEffect(() => {
     const primeiroCampo = Object.keys(erros)[0];
-    if (primeiroCampo) formulario.current.elements.namedItem(primeiroCampo).focus();
+    if (primeiroCampo)
+      formulario.current.elements.namedItem(primeiroCampo).focus();
   }, [erros]);
 
   useEffect(() => {
@@ -49,12 +54,15 @@ export default function FormularioAuth({ cadastro = false, enviar, sucesso }) {
     const novosErros = {};
 
     if (cadastro && nome.length < 3) {
-      novosErros.nome = nome ? "Use pelo menos três caracteres." : "Informe seu nome de usuário.";
+      novosErros.nome = nome
+        ? "Use pelo menos três caracteres."
+        : "Informe seu nome de usuário.";
     }
     const erroEmail = validarEmail(email);
     if (erroEmail) novosErros.email = erroEmail;
     if (!senha) novosErros.senha = "Informe uma senha.";
-    else if (cadastro && senha.length < 8) novosErros.senha = "Use pelo menos oito caracteres.";
+    else if (cadastro && senha.length < 8)
+      novosErros.senha = "Use pelo menos oito caracteres.";
 
     setErros(novosErros);
     setErroEnvio("");
@@ -66,9 +74,11 @@ export default function FormularioAuth({ cadastro = false, enviar, sucesso }) {
       if (resultado?.erros) setErros(resultado.erros);
       if (resultado?.mensagem) setErroEnvio(resultado.mensagem);
     } catch {
-      setErroEnvio(cadastro
-        ? "Não foi possível salvar o cadastro. Verifique se o navegador permite o armazenamento local e se a página está em HTTPS ou localhost."
-        : "Não foi possível acessar os dados de login. Verifique o armazenamento local do navegador.");
+      setErroEnvio(
+        cadastro
+          ? "Não foi possível salvar o cadastro. Verifique se o navegador permite o armazenamento local e se a página está em HTTPS ou localhost."
+          : "Não foi possível acessar os dados de login. Verifique o armazenamento local do navegador.",
+      );
     } finally {
       setEnviando(false);
     }
@@ -76,36 +86,81 @@ export default function FormularioAuth({ cadastro = false, enviar, sucesso }) {
 
   return (
     <main className="login-container">
-      <form className="login-panel" ref={formulario} onSubmit={submeter} noValidate>
+      <form
+        className="login-panel"
+        ref={formulario}
+        onSubmit={submeter}
+        noValidate
+      >
         <Marca />
-        <h1 ref={titulo} tabIndex={-1} aria-describedby={sucesso ? "cadastro-sucesso" : undefined}>
+        <h1
+          ref={titulo}
+          tabIndex={-1}
+          aria-describedby={sucesso ? "cadastro-sucesso" : undefined}
+        >
           {cadastro ? "Criar conta" : "Entrar na plataforma"}
         </h1>
-        {sucesso && <p id="cadastro-sucesso" className="auth-status" role="status">{sucesso}</p>}
-        <p>Use um e-mail e uma senha fictícios para {cadastro ? "criar sua conta" : "acessar o protótipo"}.</p>
-        {cadastro && <Campo id="nome" label="Nome de usuário" erro={erros.nome}>
-          {(atributos) => <input {...atributos} autoComplete="username" />}
-        </Campo>}
+        {sucesso && (
+          <p id="cadastro-sucesso" className="auth-status" role="status">
+            {sucesso}
+          </p>
+        )}
+        <p>
+          Use um e-mail e uma senha fictícios para{" "}
+          {cadastro ? "criar sua conta" : "acessar o protótipo"}.
+        </p>
+        {cadastro && (
+          <Campo id="nome" label="Nome de usuário" erro={erros.nome}>
+            {(atributos) => <input {...atributos} autoComplete="username" />}
+          </Campo>
+        )}
         <Campo id="email" label="E-mail" erro={erros.email}>
-          {(atributos) => <input {...atributos} type="email" autoComplete="email" />}
+          {(atributos) => (
+            <input {...atributos} type="email" autoComplete="email" />
+          )}
         </Campo>
         <Campo id="senha" label="Senha" erro={erros.senha}>
           {(atributos) => (
             <div className="password-field">
-              <input {...atributos} type={visivel ? "text" : "password"}
-                autoComplete={cadastro ? "new-password" : "current-password"} />
-              <button className="icon-button" type="button" aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
-                onClick={() => setVisivel(!visivel)}>{visivel ? <EyeOff /> : <Eye />}</button>
+              <input
+                {...atributos}
+                type={visivel ? "text" : "password"}
+                autoComplete={cadastro ? "new-password" : "current-password"}
+              />
+              <button
+                className="icon-button"
+                type="button"
+                aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
+                onClick={() => setVisivel(!visivel)}
+              >
+                {visivel ? <EyeOff /> : <Eye />}
+              </button>
             </div>
           )}
         </Campo>
-        {erroEnvio && <p className="field-error" role="alert">{erroEnvio}</p>}
-        <button className="pill primary login-submit" type="submit" disabled={enviando}>
-          {enviando ? (cadastro ? "Criando conta…" : "Entrando…") : (cadastro ? "Criar conta" : "Entrar")}
+        {erroEnvio && (
+          <p className="field-error" role="alert">
+            {erroEnvio}
+          </p>
+        )}
+        <button
+          className="pill primary login-submit"
+          type="submit"
+          disabled={enviando}
+        >
+          {enviando
+            ? cadastro
+              ? "Criando conta…"
+              : "Entrando…"
+            : cadastro
+              ? "Criar conta"
+              : "Entrar"}
         </button>
         <p className="auth-alternativa">
           {cadastro ? "Já possui uma conta? " : "Não possui uma conta? "}
-          <Link to={cadastro ? "/login" : "/cadastro"}>{cadastro ? "Entrar" : "Cadastre-se"}</Link>
+          <Link to={cadastro ? "/login" : "/cadastro"}>
+            {cadastro ? "Entrar" : "Cadastre-se"}
+          </Link>
         </p>
       </form>
     </main>
